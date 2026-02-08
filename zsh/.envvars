@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# -- This can be removed I presume ----- # 
+export PATH=${HOME}/.pyenv/bin:${PATH}
+eval "$(pyenv init --path)"
+eval "$(pyenv virtualenv-init -)"
+
+source ${HOME}/.local/bin/env
+
+# ------ FZF Configuration ------- # 
+source <(fzf --zsh)
+
+export FZF_DEFAULT_OPTS=" \
+    --color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8 		\
+    --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc 	\
+    --color=marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 	\
+    --height 40% --layout=reverse --border"
+
+export FZF_CTRL_T_OPTS=" \
+    --walker-skip .git,node_modules,target \
+    --preview 'if [ -d {} ]; then eza --tree --icons {} | head -200; else bat --color=always --style=numbers --line-range :500 {}; fi' \ 
+    --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+
+export FZF_CTRL_R_OPTS=" \
+    --preview 'echo {}' --preview-window up:3:wrap \
+    --bind 'ctrl-y:execute-silent(echo -n {2..} | xclip -selection clipboard)+abort'"
+
+
+# ------- ZOXIDE --------------- #
+eval "$(zoxide init zsh)"
+
+
+# ------ YAZI ------------------ #
+function y() {
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+    yazi "$@" --cwd-file="$tmp"
+    if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+        builtin cd -- "$cwd"
+    fi
+    rm -f -- "$tmp"
+}
+
+# -------- P10K ---------- #
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
