@@ -24,7 +24,7 @@ else
     echo "🐚 Zsh is already the default shell."
 fi
 
-# --- 3. Font Installation (JetBrains Mono Nerd Font) ---
+# --- 3. Font Installation ---
 FONT_DIR="${HOME}/.local/share/fonts"
 mkdir -p "$FONT_DIR"
 if ! fc-list | grep -qi "JetBrainsMono"; then
@@ -54,7 +54,17 @@ if ! command -v yay &>/dev/null; then
 fi
 
 echo "📦 Installing AUR tools..."
-yay -S --noconfirm ripdrag
+yay -S --needed --noconfirm ripdrag
+
+# SF Pro (Apple Fonts)
+if ! fc-list | grep -qi "SF Pro"; then
+    echo "🔤 Installing SF Pro font from AUR..."
+    yay -S --needed --noconfirm apple-fonts
+    fc-cache -fv
+    echo "✅ SF Pro font installed."
+else
+    echo "🔤 SF Pro font already installed."
+fi
 
 # --- 5. Create Config Directories ---
 echo "📂 Creating configuration directory structure..."
@@ -63,6 +73,7 @@ mkdir -p ~/.config/zellij/plugins
 mkdir -p ~/.config/yazi
 mkdir -p ~/.config/Antigravity/User/snippets
 mkdir -p ~/.local/share/applications
+mkdir -p ~/.local/share/gnome-shell/extensions
 mkdir -p ~/.local/bin
 mkdir -p ~/.oh-my-zsh/custom/plugins
 mkdir -p ~/.oh-my-zsh/custom/themes
@@ -84,9 +95,13 @@ fi
     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/.oh-my-zsh/custom/themes/powerlevel10k
 
 # Zellij Plugins
-echo "🔌 Downloading Zellij Autolock..."
-curl -L "https://github.com/fresh2dev/zellij-autolock/releases/latest/download/zellij-autolock.wasm" \
-    -o ~/.config/zellij/plugins/zellij-autolock.wasm
+if [ ! -f ~/.config/zellij/plugins/zellij-autolock.wasm ]; then
+    echo "🔌 Downloading Zellij Autolock..."
+    curl -L "https://github.com/fresh2dev/zellij-autolock/releases/latest/download/zellij-autolock.wasm" \
+        -o ~/.config/zellij/plugins/zellij-autolock.wasm
+else
+    echo "🔌 Zellij Autolock plugin already present."
+fi
 
 # --- 7. Install Antigravity ---
 ANTIGRAVITY_URL="https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/1.18.3-4739469533380608/linux-x64/Antigravity.tar.gz"
@@ -139,6 +154,35 @@ if [ "$SESSION" == "wayland" ]; then
     [[ -f "./config/zellij/config.wayland.kdl" ]] && cp ./config/zellij/config.wayland.kdl ~/.config/zellij/config.kdl
 else
     [[ -f "./config/zellij/config.x11.kdl" ]] && cp ./config/zellij/config.x11.kdl ~/.config/zellij/config.kdl
+fi
+
+# --- 9. Restore GNOME Configuration ---
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *"GNOME"* ]] || command -v gnome-shell &>/dev/null; then
+    echo "📋 Restoring GNOME configuration..."
+
+    # Restore dconf settings
+    if [ -f "./config/gnome/dconf.ini" ]; then
+        if command -v dconf &>/dev/null; then
+            dconf load /org/gnome/ < ./config/gnome/dconf.ini
+            echo "✅ GNOME dconf settings restored."
+        else
+            echo "⚠️ dconf not found. Install it with: sudo pacman -S --needed dconf"
+        fi
+    else
+        echo "ℹ️  No GNOME dconf backup found, skipping."
+    fi
+
+    # Restore GNOME Shell extensions
+    EXTENSIONS_DST="${HOME}/.local/share/gnome-shell/extensions"
+    if [ -d "./config/gnome/extensions" ] && [ -n "$(ls -A ./config/gnome/extensions 2>/dev/null)" ]; then
+        cp -r ./config/gnome/extensions/. "$EXTENSIONS_DST/"
+        echo "✅ GNOME extensions restored ($(ls ./config/gnome/extensions | wc -l) extensions)."
+        echo "ℹ️  Run 'gnome-extensions enable <uuid>' or restart the shell to activate them."
+    else
+        echo "ℹ️  No GNOME extensions backup found, skipping."
+    fi
+else
+    echo "ℹ️  GNOME not detected, skipping GNOME restore."
 fi
 
 echo "✨ Installation complete! Please log out and back in to finalize the shell change."

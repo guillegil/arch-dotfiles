@@ -8,6 +8,7 @@ A personal, automated dotfiles configuration tailored for Arch Linux. This setup
 - **Zsh & Oh My Zsh**: Fully configured with `zsh-autosuggestions`, `zsh-syntax-highlighting`, and the **Powerlevel10k** prompt for a fast, informative shell.
 - **Modern Terminal Tools**: Replaces legacy tools with modern rust-based alternatives: `eza` (ls), `bat` (cat), `fd` (find), `ripgrep` (grep).
 - **Ghostty & Zellij**: A blazingly fast terminal emulator paired with a highly configured terminal multiplexer.
+- **GNOME Configuration**: Backs up and restores the full GNOME desktop configuration (dconf settings) and all installed Shell extensions.
 - **Typography**: Includes the beautiful **JetBrains Mono Nerd Font**.
 - **Antigravity Setup**: Automatically downloads and configures Antigravity along with custom snippets and settings.
 - **Automated Management**: Scripts for both bootstrapping a new installation and backing up configs from an existing system.
@@ -17,6 +18,7 @@ A personal, automated dotfiles configuration tailored for Arch Linux. This setup
 * **Zsh**: Custom aliases (`.zsh_aliases`), environment variables (`.envvars`), and Powerlevel10k theme.
 * **Ghostty**: Minimalistic and fast terminal configuration.
 * **Zellij**: Workspace layouts and keybindings, plus the `zellij-autolock` plugin.
+* **GNOME**: Full dconf dump (`config/gnome/dconf.ini`) and backed-up Shell extensions (`config/gnome/extensions/`).
 * **Yazi**: Terminal file manager configuration setup.
 * **Antigravity**: User settings and snippets configuration.
 * **System Tools**: `btop`, `fzf`, `jq`, `ffmpeg`, `imagemagick`, `yay` (AUR helper) and more.

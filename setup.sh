@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 # --- 1. Setup Directory Structure ---
 echo "📂 Preparing dotfiles directory..."
-mkdir -p ./zsh ./config/zellij ./config/ghostty ./config/antigravity/snippets ./.local/share/applications
+mkdir -p ./zsh ./config/zellij ./config/ghostty ./config/antigravity/snippets ./config/gnome/extensions ./.local/share/applications
 
 # --- 2. Detect Session Type ---
 # We detect this to know which suffix to give the Zellij config
@@ -99,7 +99,32 @@ else
     echo "⚠️ Antigravity desktop entry not found in ~/.local/share/applications."
 fi
 
-# --- 5. Summary ---
+# --- 5. Backup GNOME Configuration ---
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *"GNOME"* ]] || command -v gnome-shell &>/dev/null; then
+    echo "📋 Backing up GNOME configuration..."
+
+    # Backup dconf settings
+    if command -v dconf &>/dev/null; then
+        dconf dump /org/gnome/ > ./config/gnome/dconf.ini
+        echo "✅ GNOME dconf settings backed up to config/gnome/dconf.ini"
+    else
+        echo "⚠️ dconf not found, skipping GNOME settings dump."
+    fi
+
+    # Backup installed GNOME Shell extensions
+    EXTENSIONS_SRC="${HOME}/.local/share/gnome-shell/extensions"
+    if [ -d "$EXTENSIONS_SRC" ] && [ -n "$(ls -A "$EXTENSIONS_SRC" 2>/dev/null)" ]; then
+        rm -rf ./config/gnome/extensions/*
+        cp -r "${EXTENSIONS_SRC}/." ./config/gnome/extensions/
+        echo "✅ GNOME extensions backed up ($(ls ./config/gnome/extensions | wc -l) extensions)."
+    else
+        echo "⚠️ No GNOME extensions found in ${EXTENSIONS_SRC}."
+    fi
+else
+    echo "ℹ️  GNOME not detected, skipping GNOME backup."
+fi
+
+# --- 6. Summary ---
 echo "------------------------------------------"
 echo "✨ Backup complete!"
 echo "Files are now organized in the current directory."
