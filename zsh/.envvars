@@ -1,11 +1,5 @@
 #!/bin/bash
 
-# -- This can be removed I presume ----- # 
-export PATH=${HOME}/.pyenv/bin:${PATH}
-eval "$(pyenv init --path)"
-eval "$(pyenv virtualenv-init -)"
-
-source ${HOME}/.local/bin/env
 
 # ------ FZF Configuration ------- # 
 source <(fzf --zsh)
@@ -40,5 +34,21 @@ function y() {
     rm -f -- "$tmp"
 }
 
+# Function to copy file content to clipboard using bat (plain)
+function bcopy() {
+    if [ -n "$1" ]; then
+        bat -p "$1" | pbcopy  # Use 'wl-copy' for Wayland or 'xclip -sel c' for X11
+        echo "✅ Content of $1 copied to clipboard!"
+    else
+        echo "❌ Please provide a filename: bcopy <filename>"
+    fi
+}
+
+# -- Setup Node ---
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  #
+
 # -------- P10K ---------- #
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+

@@ -10,6 +10,12 @@ alias update='sudo pacman -Syu'
 alias cat='bat'
 
 alias zconf='nv ~/.zshrc'
-alias aconf='nv ~/.config/alacritty/alacritty.toml'
 
 
+if [[ "$XDG_SESSION_TYPE" == "wayland" || "$WAYLAND_DISPLAY" != "" ]]; then
+    alias copy='wl-copy'
+    alias paste='wl-paste'
+else
+    alias copy='xclip -selection clipboard'
+    alias paste='xclip -selection clipboard -o'
+fi

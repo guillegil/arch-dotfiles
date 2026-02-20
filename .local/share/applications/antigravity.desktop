@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Antigravity
+Exec=/usr/local/bin/antigravity
+Icon=/opt/antigravity/resources/app/out/vs/workbench/contrib/antigravityCustomAppIcon/browser/media/antigravity/antigravity.png
+Type=Application
+Categories=Development;IDE;
